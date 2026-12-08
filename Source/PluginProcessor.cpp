@@ -20,6 +20,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout PhaseWidthProcessor::createL
         const String n (b);
         layout.add (std::make_unique<FP> (PID { "tgt" + n, 1 }, "Band " + n + " Phase Target", juce::NormalisableRange<float> (0.f, 1.f, 0.001f), 0.5f));
         layout.add (std::make_unique<FP> (PID { "amt" + n, 1 }, "Band " + n + " Amount", juce::NormalisableRange<float> (0.f, 1.f, 0.001f), 0.f));
+        layout.add (std::make_unique<FP> (PID { "pan" + n, 1 }, "Band " + n + " Pan", juce::NormalisableRange<float> (-1.f, 1.f, 0.001f), 0.f));
         layout.add (std::make_unique<FP> (PID { "atk" + n, 1 }, "Band " + n + " Attack", juce::NormalisableRange<float> (0.f, 2.f, 0.001f), 0.f,
                                           juce::AudioParameterFloatAttributes().withLabel ("s")));
         layout.add (std::make_unique<FP> (PID { "dec" + n, 1 }, "Band " + n + " Decay", juce::NormalisableRange<float> (0.f, 2.f, 0.001f), 0.f,
@@ -41,6 +42,7 @@ PhaseWidthProcessor::PhaseWidthProcessor()
         const String n (b + 1);
         tgt[b] = apvts.getRawParameterValue ("tgt" + n);
         amt[b] = apvts.getRawParameterValue ("amt" + n);
+        pan[b] = apvts.getRawParameterValue ("pan" + n);
         atk[b] = apvts.getRawParameterValue ("atk" + n);
         dec[b] = apvts.getRawParameterValue ("dec" + n);
         solo[b] = apvts.getRawParameterValue ("solo" + n);
@@ -65,7 +67,7 @@ pw::Params PhaseWidthProcessor::readParams() const
     for (int i = 0; i < 3; ++i) p.crossover[i] = xo[i]->load();
     for (int b = 0; b < pw::kBands; ++b)
     {
-        p.target[b] = tgt[b]->load(); p.amount[b] = amt[b]->load();
+        p.target[b] = tgt[b]->load(); p.amount[b] = amt[b]->load(); p.pan[b] = pan[b]->load();
         p.attack[b] = atk[b]->load(); p.decay[b] = dec[b]->load();
         p.solo[b] = solo[b]->load() > 0.5f;
     }

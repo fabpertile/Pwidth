@@ -6,6 +6,8 @@ Three crossovers split the signal into four bands. Per band:
 * **phase target** slider: 0 = collapse to mono, 0.5 = no effect, 1 = push out of phase
 * **amount** dial: how far the band is moved towards the target, tracking the incoming signal
 * **attack / decay** (0 - 2 s): ballistics of that movement, like a compressor
+* **pan** dial (L - C - R) with its own reset button: balance of the band's output, applied after the width stage. Centre does
+  nothing; panning away turns the far side down on a quarter-sine curve while the near side stays at unity.
 * **solo**, measured **input** and **output phase** bars, a **change** display (width change in dB with
   input/output markers) and an output **goniometer**
 * Global: **bypass**, **goniometers on/off**, **MASTER RESET ALL**, input/output peak meters.
@@ -39,8 +41,10 @@ type `.github/workflows/build.yml` as the name and paste the contents.
 ## Notes
 * Stereo in, stereo out only. No latency is reported (the processing is zero-latency).
 * The goniometer picture is auto-scaled so quiet bands are still readable.
-* Band 4 is "input minus lowpass 3" (like the Max patch), so low frequencies leak into it at about -25 dB;
-  soloing it is not a perfect highpass. That is the price of the four bands summing back flat exactly.
+* The crossovers are Linkwitz-Riley 4th order (24 dB/oct, -6 dB at each corner). The bands that skip later splits
+  pass through matching allpasses, so the four bands sum to a perfectly flat magnitude. The summed output is
+  therefore an allpass of the input (same level, phase-shifted around the crossovers), not a bit-exact copy;
+  **bypass** is the bit-exact dry path and is crossfaded over 20 ms.
 
 ## Running the audio tests yourself (optional, needs a C++ compiler)
 `cd tests && g++ -O2 -std=c++17 -I../Source test_dsp.cpp -o test_dsp && ./test_dsp`

@@ -40,6 +40,7 @@ private:
     std::atomic<float>* xo[3];
     std::atomic<float>* tgt[pw::kBands];
     std::atomic<float>* amt[pw::kBands];
+    std::atomic<float>* pan[pw::kBands];
     std::atomic<float>* atk[pw::kBands];
     std::atomic<float>* dec[pw::kBands];
     std::atomic<float>* solo[pw::kBands];
