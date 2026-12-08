@@ -20,7 +20,7 @@ private:
         juce::Label header, lblTarget, lblDyn, lblPan, lblIn, lblOut, lblChange, lblGon;
         juce::Slider target, amount, attack, decay, pan;
         juce::ToggleButton solo { "solo" };
-        juce::TextButton resetTarget { "reset" }, resetDial { "reset" }, resetPan { "reset" };
+        juce::TextButton resetTarget { "reset" }, resetDial { "reset" };
         pwui::PhaseBar inBar, outBar;
         pwui::ChangeBar change;
         pwui::Goniometer gon;
@@ -33,6 +33,7 @@ private:
     void timerCallback() override;
     void resetParam (const juce::String& id);
     void resetAll();
+    void resetPans();
     void styleLabel (juce::Label&, const juce::String& text, float size = 12.f);
     void styleDial (juce::Slider&, const juce::String& suffix);
 
@@ -44,7 +45,7 @@ private:
     juce::TextButton xoReset[3] { juce::TextButton ("reset"), juce::TextButton ("reset"), juce::TextButton ("reset") };
     std::unique_ptr<SliderAtt> aXo[3];
     juce::ToggleButton bypass { "BYPASS" }, gonioToggle { "goniometers on" };
-    juce::TextButton masterReset { "MASTER RESET ALL" };
+    juce::TextButton masterReset { "MASTER RESET ALL" }, masterPanReset { "MASTER PAN RESET" };
     std::unique_ptr<ButtonAtt> aBypass;
     pwui::LevelMeter inMeter[2], outMeter[2];
     float inHold[2] = { 0, 0 }, outHold[2] = { 0, 0 };

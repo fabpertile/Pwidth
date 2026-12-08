@@ -33,10 +33,16 @@ void PhaseWidthEditor::resetParam (const String& id)
     }
 }
 
+void PhaseWidthEditor::resetPans()
+{
+    for (int b = 1; b <= pw::kBands; ++b) resetParam ("pan" + String (b));
+}
+
 void PhaseWidthEditor::resetAll()
 {
     for (int i = 1; i <= 3; ++i) resetParam ("xo" + String (i));
-    for (int b = 1; b <= pw::kBands; ++b) { resetParam ("tgt" + String (b)); resetParam ("amt" + String (b)); resetParam ("pan" + String (b)); }
+    for (int b = 1; b <= pw::kBands; ++b) { resetParam ("tgt" + String (b)); resetParam ("amt" + String (b)); }
+    resetPans();
 }
 
 PhaseWidthEditor::PhaseWidthEditor (PhaseWidthProcessor& p) : AudioProcessorEditor (&p), proc (p)
@@ -76,7 +82,7 @@ PhaseWidthEditor::PhaseWidthEditor (PhaseWidthProcessor& p) : AudioProcessorEdit
         u.header.setColour (juce::Label::textColourId, juce::Colours::white);
         styleLabel (u.lblTarget, "phase target  (0 mono - 0.5 none - 1 out of phase)", 11.f);
         styleLabel (u.lblDyn, "amount / attack / decay", 11.f);
-        styleLabel (u.lblPan, "pan  (L - C - R, after the width stage)", 11.f);
+        styleLabel (u.lblPan, "pan  (L - C - R, last stage)", 11.f);
         styleLabel (u.lblIn, "measured input phase (3 s average)", 11.f);
         styleLabel (u.lblOut, "measured output phase (3 s average)", 11.f);
         styleLabel (u.lblChange, "change: width (dB), phase in / out", 11.f);
@@ -91,7 +97,6 @@ PhaseWidthEditor::PhaseWidthEditor (PhaseWidthProcessor& p) : AudioProcessorEdit
         styleDial (u.amount, ""); styleDial (u.attack, " s"); styleDial (u.decay, " s");
         styleDial (u.pan, "");
         u.pan.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 58, 16);
-        u.pan.setTextValueSuffix ({});
         u.pan.textFromValueFunction = [] (double v)
         {
             const int pct = (int) std::lround (std::abs (v) * 100.0);
@@ -116,10 +121,9 @@ PhaseWidthEditor::PhaseWidthEditor (PhaseWidthProcessor& p) : AudioProcessorEdit
         addAndMakeVisible (u.solo);
         u.solo.setColour (juce::ToggleButton::textColourId, pwui::text());
         u.aSolo = std::make_unique<ButtonAtt> (proc.apvts, "solo" + n, u.solo);
-        addAndMakeVisible (u.resetTarget); addAndMakeVisible (u.resetDial); addAndMakeVisible (u.resetPan);
+        addAndMakeVisible (u.resetTarget); addAndMakeVisible (u.resetDial);
         u.resetTarget.onClick = [this, n] { resetParam ("tgt" + n); };
         u.resetDial.onClick = [this, n] { resetParam ("amt" + n); };
-        u.resetPan.onClick = [this, n] { resetParam ("pan" + n); };
         addAndMakeVisible (u.inBar); addAndMakeVisible (u.outBar); addAndMakeVisible (u.change); addAndMakeVisible (u.gon);
     }
 
@@ -157,6 +161,9 @@ PhaseWidthEditor::PhaseWidthEditor (PhaseWidthProcessor& p) : AudioProcessorEdit
     addAndMakeVisible (masterReset);
     masterReset.onClick = [this] { resetAll(); };
     masterReset.setBounds (mx, kTop + 392, 190, 30);
+    addAndMakeVisible (masterPanReset);
+    masterPanReset.onClick = [this] { resetPans(); };
+    masterPanReset.setBounds (mx, kTop + 430, 190, 30);
 
     gonioToggle.setToggleState (proc.gonioOn.load(), juce::dontSendNotification);
     setSize (1230, 880);        // only now: setSize() calls resized(), which needs every control to exist
@@ -196,8 +203,7 @@ void PhaseWidthEditor::resized()
         u.decay.setBounds (x + 124, y, 62, 78);
         u.resetDial.setBounds (x + 190, y + 4, 42, 22);                  y += 84;
         u.lblPan.setBounds (x, y, 235, 16);                              y += 18;
-        u.pan.setBounds (x, y, 62, 78);
-        u.resetPan.setBounds (x + 190, y + 4, 42, 22);                   y += 84;
+        u.pan.setBounds (x, y, 62, 78);                                  y += 84;
         u.lblIn.setBounds (x, y, 235, 16);                               y += 18;
         u.inBar.setBounds (x, y, 180, 32);                               y += 40;
         u.lblOut.setBounds (x, y, 235, 16);                              y += 18;
