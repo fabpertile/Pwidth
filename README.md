@@ -45,5 +45,15 @@ type `.github/workflows/build.yml` as the name and paste the contents.
 * Band 4 is "input minus lowpass 3" (like the Max patch), so low frequencies leak into it at about -25 dB;
   soloing it is not a perfect highpass. That is the price of the four bands summing back flat exactly.
 
+## Look and window size
+
+The interface uses the same look as AUTO AIUTO: a hammertone enamel panel with scratches and scuffs, bakelite knobs with
+engraved scales, lamp-lit plate buttons and LED meters. It is all drawn in code (`Source/VintageArt.h`), with no image files.
+Each band's pan knob sits under its goniometer. **MASTER PAN RESET** centres all four pans.
+
+The window can be resized by dragging the grip in the bottom-right corner (or by the host). The whole panel scales with it,
+keeping its proportions; the size is remembered while the DAW stays open. The title strip shows the build time, so you can
+tell which build a plugin window belongs to.
+
 ## Running the audio tests yourself (optional, needs a C++ compiler)
 `cd tests && g++ -O2 -std=c++17 -I../Source test_dsp.cpp -o test_dsp && ./test_dsp`
